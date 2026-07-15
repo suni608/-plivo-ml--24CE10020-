@@ -73,9 +73,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--checkpoint", default="ckpt.pt")
     ap.add_argument("--text_file", required=True)
+    ap.add_argument("--tokenizer_path", default=None,
+                     help="override tokenizer.json for experimentation only")
     args = ap.parse_args()
     model, cfg, ckpt = load_model(args.checkpoint)
-    tok = tokenizer_mod.load()
+    tok = tokenizer_mod.load(args.tokenizer_path)
     text = open(args.text_file, encoding="utf-8").read()
     bpb, n_scored, n_tokens = bits_per_byte(model, cfg, tok, text)
     print(json.dumps({

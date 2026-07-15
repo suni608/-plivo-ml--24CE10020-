@@ -13,6 +13,7 @@ class Config:
     tie_weights = True     # Tie embedding and head weights
     rope = True           # Use Rotary Position Embeddings
     rmsnorm = False        # Use LayerNorm (faster on CPU)
+    scaled_residual_init = False  # GPT-2 style: shrink residual-branch outputs by 1/sqrt(2*n_layer)
 
 class RMSNorm(nn.Module):
     def __init__(self, dim, eps=1e-5):
@@ -58,6 +59,7 @@ class SelfAttention(nn.Module):
         self.n_head = cfg.n_head
         self.qkv = nn.Linear(cfg.n_embd, 3 * cfg.n_embd)
         self.proj = nn.Linear(cfg.n_embd, cfg.n_embd)
+        self.proj.RESIDUAL_OUT = True
         self.drop = nn.Dropout(cfg.dropout)
         self.rope = RoPE(cfg.n_embd // cfg.n_head, cfg.block_size) if cfg.rope else None
 
@@ -82,9 +84,11 @@ class Block(nn.Module):
         self.ln1 = norm_layer(cfg.n_embd)
         self.attn = SelfAttention(cfg)
         self.ln2 = norm_layer(cfg.n_embd)
+        mlp_out = nn.Linear(4 * cfg.n_embd, cfg.n_embd)
+        mlp_out.RESIDUAL_OUT = True
         self.mlp = nn.Sequential(
             nn.Linear(cfg.n_embd, 4 * cfg.n_embd), nn.GELU(),
-            nn.Linear(4 * cfg.n_embd, cfg.n_embd), nn.Dropout(cfg.dropout))
+            mlp_out, nn.Dropout(cfg.dropout))
 
     def forward(self, x):
         x = x + self.attn(self.ln1(x))
@@ -104,6 +108,11 @@ class GPT(nn.Module):
         if cfg.tie_weights:
             self.head.weight = self.tok_emb.weight
         self.apply(self._init)
+        if cfg.scaled_residual_init:
+            scale = 1.0 / math.sqrt(2 * cfg.n_layer)
+            for m in self.modules():
+                if getattr(m, "RESIDUAL_OUT", False):
+                    nn.init.normal_(m.weight, mean=0.0, std=0.02 * scale)
 
     def _init(self, m):
         if isinstance(m, nn.Linear):
