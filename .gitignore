@@ -1,0 +1,23 @@
+# Ignore datasets and handouts
+data/
+llm_handout/
+llm_handout.zip
+
+# Ignore assignment briefs
+LLM_assignment.pdf
+LLM_assignment.txt
+
+# Ignore test/temporary checkpoints
+ckpt_test.pt
+ckpt_test2.pt
+bpe_test.json
+
+# Ignore Python caches
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+
+# Ignore local system files
+.DS_Store
+Thumbs.db

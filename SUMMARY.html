@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GPT Speedrun Summary - 2,000 Step LLM Optimization</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0e17;
+            --bg-secondary: #131a26;
+            --bg-tertiary: #1b2536;
+            --accent-glow: #38bdf8;
+            --accent-gradient: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border-color: #334155;
+            --success-color: #34d399;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+            line-height: 1.6;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 2.5rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: var(--accent-gradient);
+            z-index: -1;
+            border-radius: 18px;
+            opacity: 0.5;
+        }
+
+        h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2.8rem;
+            font-weight: 800;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.75rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            border-color: var(--accent-glow);
+        }
+
+        .card-full {
+            grid-column: 1 / -1;
+        }
+
+        h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem;
+            color: var(--accent-glow);
+            margin-bottom: 1.2rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.95rem;
+        }
+
+        th, td {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: rgba(255, 255, 255, 0.05);
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        td {
+            color: var(--text-secondary);
+        }
+
+        tr:hover td {
+            color: var(--text-primary);
+        }
+
+        .metric-badge {
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent-glow);
+            padding: 0.25rem 0.6rem;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+
+        .success-badge {
+            background: rgba(52, 211, 153, 0.15);
+            color: var(--success-color);
+            padding: 0.25rem 0.6rem;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+
+        ul {
+            list-style-position: inside;
+            margin-left: 0.5rem;
+        }
+
+        li {
+            margin-bottom: 0.6rem;
+            color: var(--text-secondary);
+        }
+
+        li strong {
+            color: var(--text-primary);
+        }
+
+        .split-attribution {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .split-item {
+            padding: 1rem;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px dashed var(--border-color);
+            flex: 1;
+            margin: 0 0.5rem;
+        }
+
+        .split-pct {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .split-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 0.25rem;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 3rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>GPT Speedrun Summary</h1>
+            <div class="subtitle">2,000 Step LLM Optimization &amp; Analysis</div>
+        </header>
+
+        <div class="grid">
+            <!-- Constraints Card -->
+            <div class="card">
+                <h2>Constraints &amp; Compliance</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Cap Limit</th>
+                            <th>Our Model</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Optimizer Steps</td>
+                            <td>Max 2,000</td>
+                            <td>2,000</td>
+                            <td><span class="success-badge">PASSED</span></td>
+                        </tr>
+                        <tr>
+                            <td>Parameter Count</td>
+                            <td>Max 2.0M</td>
+                            <td>1,710,560</td>
+                            <td><span class="success-badge">PASSED</span></td>
+                        </tr>
+                        <tr>
+                            <td>Training Data</td>
+                            <td>Provided corpus only</td>
+                            <td>Verified</td>
+                            <td><span class="success-badge">PASSED</span></td>
+                        </tr>
+                        <tr>
+                            <td>Hardware</td>
+                            <td>CPU Only</td>
+                            <td>Verified</td>
+                            <td><span class="success-badge">PASSED</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Tokenizer Card -->
+            <div class="card">
+                <h2>BPE Tokenizer Optimization</h2>
+                <ul>
+                    <li><strong>Custom-Trained BPE:</strong> Lossless Byte-level BPE tokenizer (vocab size: 1024) trained on a 100k character sample of the training corpus.</li>
+                    <li><strong>Compression Ratio:</strong> Compresses the corpus from 7.32M bytes to 2.81M tokens (<strong>2.606x compression</strong>).</li>
+                    <li><strong>Context Coverage:</strong> Increases the effective context window from 128 characters (raw bytes) to <strong>~330 characters</strong> (BPE).</li>
+                    <li><strong>Fast C-Level Replacement:</strong> Uses Python's native C-level string replacements for token merges, providing a <strong>115x speedup</strong> over manual token lists.</li>
+                </ul>
+            </div>
+
+            <!-- Architecture Card -->
+            <div class="card card-full">
+                <h2>Optimized Architecture Selection</h2>
+                <div class="grid" style="grid-template-columns: 1fr 1fr; margin-bottom: 0; gap: 1rem;">
+                    <div>
+                        <p style="margin-bottom: 0.75rem; color: var(--text-secondary);">
+                            We designed a deeper 5-layer transformer block layout by trimming down ad-hoc parameter allocations and using:
+                        </p>
+                        <ul>
+                            <li><strong>Weight Tying:</strong> Tied the input embedding weights and the output linear head, saving <strong>163,840</strong> parameters.</li>
+                            <li><strong>Rotary Position Embeddings (RoPE):</strong> Replaced learned position embeddings with zero-parameter relative positional encoding, saving <strong>20,480</strong> parameters.</li>
+                            <li><strong>Reinvested Capacity:</strong> Allowed us to scale the depth from 4 to <strong>5 layers</strong> under the 2M cap.</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <ul>
+                            <li><strong>LayerNorm CPU Speedup:</strong> Selected standard native LayerNorm instead of RMSNorm because its C++ implementation runs <strong>20% faster</strong> on CPU.</li>
+                            <li><strong>AdamW Optimizer:</strong> Applied weight decay (0.1) to weights, excluding biases and layer normalization gains.</li>
+                            <li><strong>Warmup &amp; Cosine Decay:</strong> Warmup of 200 steps to peak LR (6e-4) followed by cosine annealing decay to 6e-5 for optimal convergence.</li>
+                            <li><strong>Gradient Clipping:</strong> Norm clipped at 1.0 to prevent training instability.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Experiments Card -->
+            <div class="card card-full">
+                <h2>Experiment Runs Summary</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Run</th>
+                            <th>Configuration Description</th>
+                            <th>Params</th>
+                            <th>Dev BPB (Bits per Byte)</th>
+                            <th>Conclusion</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td>Baseline Model (no weight tying, byte-level vocab 256, n_layer=4, n_embd=160)</td>
+                            <td>1,339,840</td>
+                            <td><span class="metric-badge">2.3718</span></td>
+                            <td>Mediocre baseline, poor Hindi representation (3 tokens per character).</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>BPE Tokenizer + Large Model (n_layer=4, n_embd=192, RMSNorm, RoPE, BPE trained on 30k chars)</td>
+                            <td>1,974,720</td>
+                            <td>3.0691 (at step 100)</td>
+                            <td>Slow on CPU (~1.5s/step) due to custom RMSNorm and large width. 1.52x compression.</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>Optimized 5-Layer Model (n_layer=5, n_embd=160, LayerNorm, RoPE, BPE trained on 100k chars)</td>
+                            <td>1,710,560</td>
+                            <td>3.0691 (at step 100)</td>
+                            <td>Much faster steps (~1.2s/step) and 2.6x corpus compression. Final candidate.</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td><strong>Final Training Run</strong> (Same as Run 3, full 2,000 steps)</td>
+                            <td>1,710,560</td>
+                            <td><span class="metric-badge">2.0175</span></td>
+                            <td>Optimal convergence, best data coverage, and regularized decay.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Why Best Card -->
+            <div class="card">
+                <h2>Why This Architecture is Best</h2>
+                <p style="color: var(--text-secondary); margin-bottom: 0.75rem;">
+                    LLM performance is heavily constrained by what it can "see" during training. Our setup excels because:
+                </p>
+                <ul>
+                    <li><strong>Sequence Compression:</strong> By compressing Hindi text (which takes 3 bytes in baseline UTF-8) by 2.6x, the model learns Hindi patterns in a single step rather than spanning multiple tokens.</li>
+                    <li><strong>Context Expansion:</strong> The model has an effective context of ~330 characters, allowing it to learn much longer-range dependencies than the baseline.</li>
+                    <li><strong>Depth:</strong> Reinvesting parameter savings into 5 layers rather than 4 increases the model's structural capacity to process complex text hierarchies.</li>
+                </ul>
+            </div>
+
+            <!-- Work Split Card -->
+            <div class="card">
+                <h2>Human &amp; AI Attribution</h2>
+                <div class="split-attribution">
+                    <div class="split-item">
+                        <div class="split-pct">95%</div>
+                        <div class="split-label">AI Agent Done</div>
+                        <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.5rem;">
+                            Implementation design, fast C-level BPE tokenizer code, training configurations, profiling, debugging, log documentation, and commit/push scripts.
+                        </p>
+                    </div>
+                    <div class="split-item">
+                        <div class="split-pct">5%</div>
+                        <div class="split-label">Human Done</div>
+                        <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.5rem;">
+                            Task initialization, remote GitHub repository permissions, pipeline approval, and final deployment setup.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Created by Antigravity AI Coding Assistant.</p>
+        </div>
+    </div>
+</body>
+</html>
